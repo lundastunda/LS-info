@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paintings &amp; Editions</title>
+<meta name="description" content="Paintings and editions. List of works.">
+<meta name="robots" content="noindex">
+<style>
+  :root { --gap: 1.2rem; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; }
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #000; background: #fff;
+    line-height: 1.35; padding: var(--gap);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: #000; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  header {
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: var(--gap); flex-wrap: wrap; margin-bottom: 3rem;
+  }
+  header nav a { margin-left: 1rem; }
+
+  .filters { margin-bottom: 1.5rem; }
+  .filters button {
+    font: inherit; color: #000; background: none; border: 0;
+    cursor: pointer; margin-right: 1rem; padding: 0;
+  }
+  .filters button[aria-pressed="true"] { text-decoration: underline; }
+
+  /* the list */
+  .list { list-style: none; border-top: 1px solid #000; }
+  .row {
+    display: grid;
+    grid-template-columns: 2.5rem 1.6fr 0.5fr 1.6fr 1fr 1fr;
+    gap: var(--gap); padding: .45rem 0;
+    border-bottom: 1px solid #000; cursor: pointer;
+  }
+  .row:hover .title, .row.open .title { text-decoration: underline; }
+  .row .status { text-align: right; }
+  .detail {
+    grid-column: 1 / -1; display: none;
+    grid-template-columns: 2.5rem 1fr; gap: var(--gap);
+    padding: 1rem 0 1.5rem;
+  }
+  .row.open .detail { display: grid; }
+  .detail .imgs { display: flex; flex-wrap: wrap; gap: var(--gap); }
+  .detail img { height: 18rem; width: auto; max-width: 100%; display: block; }
+  .detail p { max-width: 38rem; margin-top: .8rem; }
+  .detail .ask { margin-top: .8rem; display: inline-block; text-decoration: underline; }
+
+  /* hover preview, desktop only: image floats beside the cursor */
+  #preview {
+    position: fixed; pointer-events: none; z-index: 10;
+    max-width: 22vw; max-height: 40vh; display: none;
+  }
+
+  footer { margin-top: 4rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--gap); }
+
+  @media (max-width: 760px) {
+    .row { grid-template-columns: 2rem 1fr auto; }
+    .row .year, .row .medium, .row .size { display: none; }
+    .detail { grid-template-columns: 1fr; }
+    .detail img { height: auto; width: 100%; }
+    #preview { display: none !important; }
+    header nav a { margin: 0 1rem 0 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="./">Paintings &amp; Editions</a>
+</header>
+
+<div class="filters" id="works">
+  <button data-f="all" aria-pressed="true">All</button>
+  <button data-f="painting" aria-pressed="false">Paintings</button>
+  <button data-f="edition" aria-pressed="false">Editions</button>
+</div>
+
+<ol class="list" id="list"></ol>
+
+<img id="preview" alt="">
+
+<footer id="info">
+  <div>Prices on request</div>
+</footer>
+
+<script>
+const MAIL = ""; // set the website email here later
+
+const F = "https://freight.cargo.site/t/original/i/";
+
+// status: "available", "sold" or "" (not for sale). price: text, or "" for "on request".
+const works = [
+  { t:"First Night of Frost", y:"2024", m:"acrylic and oil on canvas", s:"90 x 200 cm", c:"painting", status:"available", price:"", img:["H2315805538337988919946006239226/FristNightOfFrost.jpg"] },
+  { t:"Swimming Pond", y:"2024", m:"acrylic on canvas", s:"48 x 42 cm", c:"painting", status:"available", price:"", img:["Z1706226843024282390543556941818/Naturpool.jpg"] },
+  { t:"Agathabread", y:"2024", m:"acrylic on canvas", s:"51 x 68 cm", c:"painting", status:"available", price:"", img:["S1706221350561574675745691932666/Agathabroetchen.jpg"] },
+  { t:"Tardigrade on a House Hunt", y:"2024", m:"acrylic and oil on canvas", s:"60 x 90 cm", c:"painting", status:"available", price:"", img:["X2315820348269575009512102041594/TardigradeOnA-HouseHunt.jpg"] },
+  { t:"City Apartment", y:"2024", m:"acrylic on canvas", s:"36 x 36 cm", c:"painting", status:"available", price:"", img:["E1706219448056624633711086016506/OhneTitel.jpg"] },
+  { t:"Empty Room 4", y:"2023", m:"acrylic on canvas", s:"36 x 35 cm", c:"painting", status:"available", price:"", img:["L1706225619009026123619969013754/Leerer_raum_4.jpg"] },
+  { t:"Carrots", y:"2023", m:"acrylic on canvas", s:"48 x 48 cm", c:"painting", status:"available", price:"", img:["C1706225823269823251805834057722/Carrots.jpg"] },
+  { t:"Plastiglomerate and Dog", y:"2023", m:"acrylic on canvas", s:"26 x 27 cm", c:"painting", status:"available", price:"", img:["T1706225496448858497893708077050/plastiglomerate-and-dog.jpg"] },
+  { t:"Bacteriophage", y:"2023", m:"acrylic on canvas", s:"36 x 37 cm", c:"painting", status:"available", price:"", img:["Y1719004347046656240889975019514/Leerer_raum_mit_Objekt_1.jpg"] },
+  { t:"Empty Room with Objects", y:"2023", m:"acrylic on canvas", s:"26 x 27 cm", c:"painting", status:"available", price:"", img:["P1706226085084461889965500143610/Leerer_Raum_mit_Objekten_2.jpg"] },
+  { t:"Empty Room 3", y:"2022", m:"acrylic on canvas", s:"90 x 65 cm", c:"painting", status:"available", price:"", img:["S1706225708494181625185003902970/Leerer-Raum-3.jpg"] },
+  { t:"Empty Room 1", y:"2022", m:"acrylic on canvas", s:"35 x 37 cm", c:"painting", status:"available", price:"", img:["E1706225589604916070126943737850/Leerer_Raum_01.jpg"] },
+  { t:"Empty Room 2", y:"2022", m:"acrylic on canvas", s:"135 x 125 cm", c:"painting", status:"available", price:"", img:["D1706225555552226510059111454714/Leerer-Raum.jpg"] },
+  { t:"Cabinet", y:"2022", m:"acrylic on canvas", s:"135 x 125 cm", c:"painting", status:"available", price:"", img:["A1719005290191787241511930042362/Vitrineraum.jpg"] },
+  { t:"Tardigrades (edition)", y:"2024", m:"glazed ceramics", s:"", c:"edition", status:"available", price:"", img:["Z2495691651509015194590934996986/tardigrade01.jpg","G2495692890835069042693450766330/tardigrade02.jpg","F2495692501719449551864168978426/tardigrade03.jpg","C2495692063535490824967479891962/tardigrade04.jpg","D2495692141030262678621306230778/tardigrade05.jpg"] },
+];
+
+const list = document.getElementById("list");
+const preview = document.getElementById("preview");
+
+function statusText(w) {
+  if (w.status === "sold") return "sold";
+  if (w.status === "available") return w.price || "on request";
+  return "";
+}
+
+works.forEach((w, i) => {
+  const li = document.createElement("li");
+  li.className = "row";
+  li.dataset.c = w.c;
+  const imgs = w.img.map(u => `<img loading="lazy" src="${F + u}" alt="${w.t}">`).join("");
+  const ask = (MAIL && w.status === "available")
+    ? `<a class="ask" href="mailto:${MAIL}?subject=${encodeURIComponent("Inquiry: " + w.t)}">Inquire</a>` : "";
+  li.innerHTML = `
+    <span>${i + 1}</span>
+    <span class="title">${w.t}</span>
+    <span class="year">${w.y}</span>
+    <span class="medium">${w.m}</span>
+    <span class="size">${w.s}</span>
+    <span class="status">${statusText(w)}</span>
+    <div class="detail"><span></span><div>
+      <div class="imgs">${imgs}</div>
+      <p>${w.t}, ${w.y}<br>${w.m}${w.s ? "<br>" + w.s : ""}</p>
+      ${ask}
+    </div></div>`;
+  li.addEventListener("click", e => {
+    if (e.target.closest("a")) return;
+    li.classList.toggle("open");
+    preview.style.display = "none";
+  });
+  if (w.img.length) {
+    li.addEventListener("mousemove", e => {
+      if (li.classList.contains("open")) return;
+      preview.src = F + w.img[0];
+      preview.style.display = "block";
+      const x = e.clientX + 24, y = e.clientY + 16;
+      preview.style.left = Math.min(x, innerWidth - preview.offsetWidth - 16) + "px";
+      preview.style.top = Math.min(y, innerHeight - preview.offsetHeight - 16) + "px";
+    });
+    li.addEventListener("mouseleave", () => preview.style.display = "none");
+  }
+  list.appendChild(li);
+});
+
+document.querySelectorAll(".filters button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".filters button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  const f = b.dataset.f;
+  document.querySelectorAll(".row").forEach(r => r.style.display = (f === "all" || r.dataset.c === f) ? "" : "none");
+}));
+</script>
+</body>
+</html>
