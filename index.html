@@ -56,12 +56,6 @@
   .detail p { max-width: 38rem; margin-top: .8rem; }
   .detail .ask { margin-top: .8rem; display: inline-block; text-decoration: underline; }
 
-  /* hover preview, desktop only: image floats beside the cursor */
-  #preview {
-    position: fixed; pointer-events: none; z-index: 10;
-    max-width: 22vw; max-height: 40vh; display: none;
-  }
-
   footer { margin-top: 4rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--gap); }
 
   @media (max-width: 760px) {
@@ -69,7 +63,6 @@
     .row .year, .row .medium, .row .size { display: none; }
     .detail { grid-template-columns: 1fr; }
     .detail img { height: auto; width: 100%; }
-    #preview { display: none !important; }
     header nav a { margin: 0 1rem 0 0; }
   }
 </style>
@@ -87,8 +80,6 @@
 </div>
 
 <ol class="list" id="list"></ol>
-
-<img id="preview" alt="">
 
 <footer id="info">
   <div>Prices in CHF, excl. shipping</div>
@@ -122,7 +113,6 @@ const works = [
 ];
 
 const list = document.getElementById("list");
-const preview = document.getElementById("preview");
 
 function statusText(w) {
   if (w.status === "sold") return "sold";
@@ -153,19 +143,7 @@ works.forEach((w, i) => {
   li.addEventListener("click", e => {
     if (e.target.closest("a")) return;
     li.classList.toggle("open");
-    preview.style.display = "none";
   });
-  if (w.img.length) {
-    li.addEventListener("mousemove", e => {
-      if (li.classList.contains("open")) return;
-      preview.src = F + w.img[0];
-      preview.style.display = "block";
-      const x = e.clientX + 24, y = e.clientY + 16;
-      preview.style.left = Math.min(x, innerWidth - preview.offsetWidth - 16) + "px";
-      preview.style.top = Math.min(y, innerHeight - preview.offsetHeight - 16) + "px";
-    });
-    li.addEventListener("mouseleave", () => preview.style.display = "none");
-  }
   list.appendChild(li);
 });
 
